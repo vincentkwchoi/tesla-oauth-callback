@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChargeOnTime - Authorization</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+        .container {
+            text-align: center;
+            padding: 2rem;
+            max-width: 400px;
+        }
+        h1 {
+            color: #4fc3f7;
+            margin-bottom: 0.5rem;
+        }
+        .status {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background: #16213e;
+        }
+        .success { border: 1px solid #4caf50; }
+        .error { border: 1px solid #f44336; }
+        .spinner {
+            border: 3px solid #16213e;
+            border-top: 3px solid #4fc3f7;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 1rem auto;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ChargeOnTime</h1>
+        <p>Tesla Authorization</p>
+        <div id="status" class="status">
+            <div class="spinner"></div>
+            <p>Processing authorization...</p>
+        </div>
+    </div>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code');
+        const state = params.get('state');
+        const error = params.get('error');
+        const statusEl = document.getElementById('status');
+
+        if (error) {
+            statusEl.className = 'status error';
+            statusEl.innerHTML = '<p>Authorization failed: ' + error + '</p><p>Please close this page and try again in the app.</p>';
+        } else if (code) {
+            // Redirect to the app via deep link
+            const deepLink = 'chargeontime://callback?code=' + encodeURIComponent(code) + (state ? '&state=' + encodeURIComponent(state) : '');
+            window.location.href = deepLink;
+
+            // If deep link doesn't work after a moment, show the code
+            setTimeout(function() {
+                statusEl.className = 'status success';
+                statusEl.innerHTML = '<p>Authorization successful!</p><p>If the app did not open automatically, copy this code and paste it in the app:</p><p style="word-break:break-all;background:#0d1117;padding:0.5rem;border-radius:4px;font-family:monospace;font-size:0.85rem;">' + code + '</p>';
+            }, 2000);
+        } else {
+            statusEl.className = 'status error';
+            statusEl.innerHTML = '<p>No authorization code received.</p><p>Please close this page and try again in the app.</p>';
+        }
+    </script>
+</body>
+</html>
